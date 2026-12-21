@@ -11,14 +11,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    libexpat1 \
     libgomp1 \
+    libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements-render.txt .
 RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements-render.txt
+    pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
+COPY requirements-render.txt .
+RUN pip install --no-cache-dir -r requirements-render.txt
 
 COPY . .
+
+RUN python -c "import rasterio, geopandas, pyogrio, cv2, torch, fastapi; from dashboard.server import app; print('Build smoke check passed')"
 
 EXPOSE 8000
 
