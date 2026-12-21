@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kyth — Multi-Temporal Glacial Lake Detection &amp; GLOF Monitor</title>
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/static/assets/kyth-icon.png" />
+  <meta property="og:image" content="/static/assets/kyth-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Telemetry Announcement Strip -->
+  <div class="promo-bar">
+    <span class="promo-bar__dot" aria-hidden="true"></span>
+    <span><b>kyth</b> — 7-Channel Multispectral &amp; RGB U-Net segmentation engines online.</span>
+    <span class="mono" id="promo-device-pill" style="opacity: 0.78;">Device: checking...</span>
+    <a class="promo-bar__link" href="#studio">Open Studio →</a>
+  </div>
+
+  <!-- Sticky Architectural Header -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand-lockup" href="#overview">
+        <img class="brand-icon" src="/static/assets/kyth-icon.png" alt="kyth icon" width="30" height="30" />
+        <span class="brand-name">kyth</span>
+        <span class="brand-tag">GLOF Monitor</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a class="header-nav__item is-active" href="#overview">Overview</a>
+        <a class="header-nav__item" href="#studio">Analysis Studio</a>
+        <a class="header-nav__item" href="#studio" id="nav-map-shortcut">Satellite Map</a>
+        <a class="header-nav__item" href="#analytics">Analytics &amp; Triage</a>
+        <a class="header-nav__item" href="#architecture">Pipeline</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" title="Toggle Light / Dark theme" aria-label="Toggle Light / Dark theme">
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+        <button class="btn btn--secondary btn--sm" id="header-benchmark-btn" type="button">Load Benchmark</button>
+        <a class="btn btn--primary btn--sm" href="#studio"><span>Open Studio</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-container">
+    <!-- Hero + Signature Interactive Pipeline Canvas -->
+    <section class="hero-section" id="overview">
+      <div class="hero-grid" aria-hidden="true">
+        <div class="hero-grid__glow"></div>
+      </div>
+
+      <div class="hero-header">
+        <span class="overline">Multi-Temporal Geospatial Intelligence</span>
+        <h1 class="hero-title">
+          Automated glacial lake
+          <span class="hero-title__accent" id="hero-rotator">detection &amp; GLOF triage</span>
+        </h1>
+        <p class="hero-subtitle">
+          Deep U-Net segmentation across Sentinel-2 multispectral GeoTIFF stacks, SAR backscatter, and standard satellite RGB captures—with vector polygon matching and instant GIS export.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn btn--primary" href="#studio"><span>Launch Analysis Studio</span></a>
+          <button class="btn btn--secondary" id="hero-demo-btn" type="button">Run King Salmon Demo</button>
+          <button class="cli-pill" id="copy-cli-btn" type="button" title="Copy CLI launch command">
+            <span class="cli-pill__prompt">$</span>
+            <span>python run_app.py</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Signature Render-Inspired Interactive Architecture Window -->
+      <div class="platform-window" aria-label="Active kyth Pipeline Architecture">
+        <div class="platform-window__mat">
+          <div class="platform-strip">
+            <div class="platform-crumbs">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
+              <span>kyth</span>
+              <span style="opacity:0.4;">/</span>
+              <b id="pipeline-active-region">Karakoram Valley</b>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="product-badge product-badge--ok" id="pipeline-status-badge">● Ready</span>
+              <span class="product-badge product-badge--run mono" id="pipeline-weights-badge">7-Ch + RGB U-Net</span>
+            </div>
+          </div>
+
+          <div class="platform-nodes" id="pipeline-nodes">
+            <button class="platform-node is-selected" type="button" data-stage="ingest">
+              <div class="platform-node__top">
+                <span class="platform-node__name">01 · Ingest</span>
+                <span class="product-badge product-badge--ok">Live</span>
+              </div>
+              <div class="platform-node__type">GeoTIFF / RGB Loader</div>
+            </button>
+
+            <button class="platform-node" type="button" data-stage="spectral">
+              <div class="platform-node__top">
+                <span class="platform-node__name">02 · Spectral</span>
+                <span class="product-badge product-badge--run">7-Band</span>
+              </div>
+              <div class="platform-node__type">NDWI · Cloud · DEM</div>
+            </button>
+
+            <button class="platform-node" type="button" data-stage="unet">
+              <div class="platform-node__top">
+                <span class="platform-node__name">03 · Deep U-Net</span>
+                <span class="product-badge product-badge--ok">Active</span>
+              </div>
+              <div class="platform-node__type">256px Gaussian Tiling</div>
+            </button>
+
+            <button class="platform-node" type="button" data-stage="vector">
+              <div class="platform-node__top">
+                <span class="platform-node__name">04 · Vectorize</span>
+                <span class="product-badge product-badge--info">EPSG:4326</span>
+              </div>
+              <div class="platform-node__type">Rasterio · Douglas-Peucker</div>
+            </button>
+
+            <button class="platform-node" type="button" data-stage="temporal">
+              <div class="platform-node__top">
+                <span class="platform-node__name">05 · Change Triage</span>
+                <span class="product-badge product-badge--ok">Live</span>
+              </div>
+              <div class="platform-node__type">IoU + Centroid Matcher</div>
+            </button>
+          </div>
+
+          <div class="platform-inspector" id="pipeline-inspector">
+            <div class="platform-inspector__meta">
+              <span class="product-badge product-badge--run mono" id="stage-tag">STAGE 01</span>
+              <span id="stage-summary">Memory-safe GeoTIFF (Rasterio) &amp; RGB (OpenCV) ingestion with automatic 3072px cap and channel normalization.</span>
+            </div>
+            <span class="mono" id="stage-spec" style="font-size:11.5px; color:var(--color-text-faint);">src/inference/load_upload.py</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Workflow Strip -->
+    <section class="steps-strip" aria-label="Workflow steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div>
+          <h3 class="step-card__title">Select Imagery &amp; Mode</h3>
+          <p class="step-card__desc">Explore the validated Karakoram benchmark, split side-by-side captures, dual GeoTIFF/RGB epochs, or single-scene passes.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div>
+          <h3 class="step-card__title">Tune Detection Controls</h3>
+          <p class="step-card__desc">Dial water probability confidence, minimum pixel cluster filtering, cloud masking, and Douglas-Peucker contour smoothing.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div>
+          <h3 class="step-card__title">Inspect &amp; Export GIS</h3>
+          <p class="step-card__desc">Review 3-panel scientific overlays, swipe-compare boundaries, explore Earth satellite maps, and download Shapefile, GeoJSON, or CSV.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Analysis Studio -->
+    <section id="studio" class="section-block">
+      <div class="studio-header">
+        <div>
+          <span class="overline">Interactive Workbench</span>
+          <h2 class="section-heading">Analysis Studio</h2>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Visualization mode">
+          <button class="segmented-btn is-active" type="button" data-view="all" role="tab" aria-selected="true">
+            All Views
+          </button>
+          <button class="segmented-btn" type="button" data-view="panels" role="tab" aria-selected="false">
+            3-Panel Scientific
+          </button>
+          <button class="segmented-btn" type="button" data-view="swipe" role="tab" aria-selected="false">
+            Swipe Compare
+          </button>
+          <button class="segmented-btn" type="button" data-view="map" role="tab" aria-selected="false">
+            Satellite Map
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left Input & Model Controls Rail -->
+        <aside class="studio-sidebar">
+          <div class="control-group">
+            <div class="control-label">
+              <span>01 // Workflow Mode</span>
+              <span class="mono" id="active-mode-badge">benchmark</span>
+            </div>
+            <div class="mode-list" id="mode-selector">
+              <button class="mode-option is-active" type="button" data-mode="benchmark">
+                <span class="mode-option__radio"></span>
+                <div>
+                  <div class="mode-option__title">Benchmark — Karakoram</div>
+                  <div class="mode-option__sub">Validated 2016 vs 2022 Sentinel-2</div>
+                </div>
+              </button>
+
+              <button class="mode-option" type="button" data-mode="split">
+                <span class="mode-option__radio"></span>
+                <div>
+                  <div class="mode-option__title">Split Side-by-Side</div>
+                  <div class="mode-option__sub">Single image divided Left (T1) | Right (T2)</div>
+                </div>
+              </button>
+
+              <button class="mode-option" type="button" data-mode="dual">
+                <span class="mode-option__radio"></span>
+                <div>
+                  <div class="mode-option__title">Dual Epoch Upload</div>
+                  <div class="mode-option__sub">Two aligned GeoTIFFs or RGB captures</div>
+                </div>
+              </button>
+
+              <button class="mode-option" type="button" data-mode="single">
+                <span class="mode-option__radio"></span>
+                <div>
+                  <div class="mode-option__title">Single Scene Detection</div>
+                  <div class="mode-option__sub">Extract lake masks &amp; polygons</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Mode-Specific Panel -->
+          <div class="control-group" id="mode-inputs-container">
+            <!-- Benchmark Inputs -->
+            <div class="panel-card-inset" data-mode-panel="benchmark">
+              <div class="field__label">Hunza–Karakoram Benchmark Dataset</div>
+              <p style="margin:0; font-size:12.5px; color:var(--color-text-secondary);">
+                Displays validated 2016 vs. 2022 glacier valley boundaries, 16 tracked lakes, and publication overlays. You can also execute live 7-channel U-Net inference on the raw Sentinel-2 GeoTIFFs.
+              </p>
+              <button class="preset-btn" id="btn-reload-benchmark" type="button">
+                <span>Reload Precomputed Benchmark</span>
+                <span class="mono">Fast</span>
+              </button>
+              <button class="preset-btn" id="btn-run-geotiff-benchmark" type="button">
+                <span>Run Live 7-Ch U-Net on Raw GeoTIFFs</span>
+                <span class="mono">PyTorch</span>
+              </button>
+            </div>
+
+            <!-- Split Side-by-Side Inputs -->
+            <div class="panel-card-inset" data-mode-panel="split" style="display:none;">
+              <div class="preset-btn-row">
+                <button class="preset-btn" id="btn-split-demo" type="button">
+                  <span>⚡ Use Demo: King Salmon (2024 vs 2025)</span>
+                  <span class="mono" id="split-demo-tag">Off</span>
+                </button>
+              </div>
+
+              <div class="dropzone" id="dz-split">
+                <input type="file" id="file-split" accept=".jpg,.jpeg,.png,.tif,.tiff" />
+                <div class="dropzone__title" id="dz-split-title">Drop side-by-side image</div>
+                <div class="dropzone__hint" id="dz-split-hint">JPG, PNG, or GeoTIFF (Left = T1, Right = T2)</div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field">
+                  <label class="field__label" for="split-ep1">Left Epoch (T1)</label>
+                  <input class="input-text" id="split-ep1" type="text" value="Epoch 1" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="split-ep2">Right Epoch (T2)</label>
+                  <input class="input-text" id="split-ep2" type="text" value="Epoch 2" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="split-title">Scene Location / Title</label>
+                <input class="input-text" id="split-title" type="text" value="Custom Satellite Comparison" />
+              </div>
+
+              <div class="sample-links">
+                <span style="color:var(--color-text-faint);">Sample:</span>
+                <a class="sample-link" href="/api/samples/king_salmon_comparison.jpg" download>king_salmon_comparison.jpg</a>
+              </div>
+            </div>
+
+            <!-- Dual Epoch Inputs -->
+            <div class="panel-card-inset" data-mode-panel="dual" style="display:none;">
+              <div class="preset-btn-row">
+                <button class="preset-btn" id="btn-dual-demo-ks" type="button">
+                  <span>⚡ Demo: King Salmon T1 &amp; T2 (RGB)</span>
+                  <span class="mono" id="dual-ks-tag">Off</span>
+                </button>
+                <button class="preset-btn" id="btn-dual-demo-s2" type="button">
+                  <span>🛰️ Demo: Karakoram 2016 vs 2022 (GeoTIFF)</span>
+                  <span class="mono" id="dual-s2-tag">Off</span>
+                </button>
+              </div>
+
+              <div class="dropzone" id="dz-dual-t1">
+                <input type="file" id="file-dual-t1" accept=".jpg,.jpeg,.png,.tif,.tiff" />
+                <div class="dropzone__title" id="dz-dual-t1-title">Earlier Epoch (T1)</div>
+                <div class="dropzone__hint" id="dz-dual-t1-hint">GeoTIFF (.tif) or RGB (.jpg/.png)</div>
+              </div>
+
+              <div class="dropzone" id="dz-dual-t2">
+                <input type="file" id="file-dual-t2" accept=".jpg,.jpeg,.png,.tif,.tiff" />
+                <div class="dropzone__title" id="dz-dual-t2-title">Later Epoch (T2)</div>
+                <div class="dropzone__hint" id="dz-dual-t2-hint">GeoTIFF (.tif) or RGB (.jpg/.png)</div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field">
+                  <label class="field__label" for="dual-ep1">Epoch 1 Label</label>
+                  <input class="input-text" id="dual-ep1" type="text" value="Epoch 1" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="dual-ep2">Epoch 2 Label</label>
+                  <input class="input-text" id="dual-ep2" type="text" value="Epoch 2" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="dual-title">Scene Region Name</label>
+                <input class="input-text" id="dual-title" type="text" value="Custom Multi-Temporal Region" />
+              </div>
+
+              <div class="sample-links">
+                <span style="color:var(--color-text-faint);">Samples:</span>
+                <a class="sample-link" href="/api/samples/king_salmon_2024_epoch1.jpg" download>T1 RGB</a>
+                <a class="sample-link" href="/api/samples/king_salmon_2025_epoch2.jpg" download>T2 RGB</a>
+                <a class="sample-link" href="/api/samples/sentinel2_2016.tif" download>2016 GeoTIFF</a>
+                <a class="sample-link" href="/api/samples/sentinel2_2022.tif" download>2022 GeoTIFF</a>
+              </div>
+            </div>
+
+            <!-- Single Scene Inputs -->
+            <div class="panel-card-inset" data-mode-panel="single" style="display:none;">
+              <div class="preset-btn-row">
+                <button class="preset-btn" id="btn-single-demo-rgb" type="button">
+                  <span>⚡ Demo: Sample Satellite RGB</span>
+                  <span class="mono" id="single-rgb-tag">Off</span>
+                </button>
+                <button class="preset-btn" id="btn-single-demo-s2" type="button">
+                  <span>🛰️ Demo: Sentinel-2 2022 GeoTIFF</span>
+                  <span class="mono" id="single-s2-tag">Off</span>
+                </button>
+              </div>
+
+              <div class="dropzone" id="dz-single">
+                <input type="file" id="file-single" accept=".jpg,.jpeg,.png,.tif,.tiff" />
+                <div class="dropzone__title" id="dz-single-title">Drop satellite scene</div>
+                <div class="dropzone__hint" id="dz-single-hint">GeoTIFF preserves CRS; RGB extracts boundaries</div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field">
+                  <label class="field__label" for="single-ep">Observation Epoch</label>
+                  <input class="input-text" id="single-ep" type="text" value="Target Scene" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="single-title">Scene Region</label>
+                  <input class="input-text" id="single-title" type="text" value="Delineated Scene" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Model & Detection Controls -->
+          <div class="control-group">
+            <div class="control-label">
+              <span>03 // Model &amp; Filters</span>
+            </div>
+            <div class="panel-card-inset">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="ctrl-threshold">Water Probability Threshold</label>
+                  <span class="slider-val tabular" id="val-threshold">0.45</span>
+                </div>
+                <input class="range-slider" id="ctrl-threshold" type="range" min="0.10" max="0.90" step="0.05" value="0.45" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="ctrl-min-pixels">Minimum Lake Size (px)</label>
+                  <span class="slider-val tabular" id="val-min-pixels">15 px</span>
+                </div>
+                <input class="range-slider" id="ctrl-min-pixels" type="range" min="5" max="300" step="5" value="15" />
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span>Cloud Masking (GeoTIFF)</span>
+                  <span class="switch">
+                    <input type="checkbox" id="ctrl-cloud" checked />
+                    <span class="switch__track"></span>
+                  </span>
+                </label>
+                <label class="toggle-item">
+                  <span>Smooth Contours (Douglas-Peucker)</span>
+                  <span class="switch">
+                    <input type="checkbox" id="ctrl-smooth" checked />
+                    <span class="switch__track"></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Run Action -->
+          <button class="btn btn--primary" id="btn-run-pipeline" type="button" style="width:100%;">
+            <span id="run-btn-label">Run Lake Analysis Pipeline</span>
+          </button>
+        </aside>
+
+        <!-- Right Main Visualizer -->
+        <div class="studio-main">
+          <div class="workspace-meta-bar">
+            <div class="workspace-title-wrap">
+              <h3 class="workspace-title" id="ws-title">Loading benchmark dataset...</h3>
+              <div class="workspace-sub" id="ws-subtitle">Waiting for engine response</div>
+            </div>
+            <div class="workspace-badges">
+              <span class="product-badge product-badge--run" id="badge-engine">—</span>
+              <span class="product-badge product-badge--info mono" id="badge-latency">—</span>
+              <span class="product-badge product-badge--ok mono" id="badge-cloud" style="display:none;">Cloud: 0%</span>
+            </div>
+          </div>
+
+          <!-- 4 KPI Tiles -->
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <div class="kpi-tile__label"><span class="dot dot--blue"></span> Lakes Tracked</div>
+              <div class="kpi-tile__value" id="kpi-total">—</div>
+              <div class="kpi-tile__sub" id="kpi-total-sub">—</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile__label"><span class="dot dot--yellow"></span> Newly Formed</div>
+              <div class="kpi-tile__value" id="kpi-new">—</div>
+              <div class="kpi-tile__sub">Emergent water bodies in T2</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile__label"><span class="dot dot--red"></span> Drained</div>
+              <div class="kpi-tile__value" id="kpi-drained">—</div>
+              <div class="kpi-tile__sub">Absent in later epoch</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile__label">Net Surface Change</div>
+              <div class="kpi-tile__value" id="kpi-net-pct">—</div>
+              <div class="kpi-tile__sub" id="kpi-net-sub">—</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Visualization Stage -->
+          <div class="stage-body">
+            <div class="loading-overlay" id="stage-loader" aria-live="polite">
+              <div class="spinner"></div>
+              <div class="mono" style="font-size:13px;" id="loader-text">Running Deep U-Net Inference...</div>
+            </div>
+
+            <!-- View 1: 3-Panel Scientific Visualizer -->
+            <div id="view-panels">
+              <div class="panels-grid">
+                <div class="panel-frame">
+                  <div class="panel-frame__head">
+                    <div class="panel-frame__title-row">
+                      <span class="panel-frame__title" id="panel-a-title">A. Satellite Overview</span>
+                      <button class="panel-frame__zoom-btn" type="button" data-zoom-panel="panel_a">Inspect</button>
+                    </div>
+                    <div class="panel-frame__tags">
+                      <span class="legend-pill" id="panel-a-tag">Target Epoch RGB</span>
+                    </div>
+                  </div>
+                  <div class="panel-frame__media" data-zoom-panel="panel_a">
+                    <img id="img-panel-a" alt="Panel A Satellite Overview" />
+                  </div>
+                </div>
+
+                <div class="panel-frame">
+                  <div class="panel-frame__head">
+                    <div class="panel-frame__title-row">
+                      <span class="panel-frame__title" id="panel-b-title">B. Multi-Temporal Boundaries</span>
+                      <button class="panel-frame__zoom-btn" type="button" data-zoom-panel="panel_b">Inspect</button>
+                    </div>
+                    <div class="panel-frame__tags" id="panel-b-tags">
+                      <span class="legend-pill"><span class="dot dot--blue"></span> <span id="lbl-ep1">Year 2016</span></span>
+                      <span class="legend-pill"><span class="dot dot--red"></span> <span id="lbl-ep2">Year 2022</span></span>
+                    </div>
+                  </div>
+                  <div class="panel-frame__media" data-zoom-panel="panel_b">
+                    <img id="img-panel-b" alt="Panel B Multi-Temporal Boundaries" />
+                  </div>
+                </div>
+
+                <div class="panel-frame">
+                  <div class="panel-frame__head">
+                    <div class="panel-frame__title-row">
+                      <span class="panel-frame__title" id="panel-c-title">C. Classified Status Markers</span>
+                      <button class="panel-frame__zoom-btn" type="button" data-zoom-panel="panel_c">Inspect</button>
+                    </div>
+                    <div class="panel-frame__tags" id="panel-c-tags">
+                      <span class="legend-pill"><span class="dot dot--yellow"></span> New</span>
+                      <span class="legend-pill"><span class="dot dot--green"></span> Survived</span>
+                      <span class="legend-pill"><span class="dot dot--red"></span> Drained</span>
+                    </div>
+                  </div>
+                  <div class="panel-frame__media" data-zoom-panel="panel_c">
+                    <img id="img-panel-c" alt="Panel C Classified Dynamics" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- View 2: Interactive Swipe Comparison -->
+            <div id="view-swipe" style="display:none;">
+              <div class="swipe-toolbar">
+                <div class="swipe-select-group">
+                  <span>Left Layer:</span>
+                  <select class="select-input" id="swipe-left-select">
+                    <option value="panel_a">A. Satellite Overview</option>
+                    <option value="panel_b">B. Boundary Overlay</option>
+                    <option value="panel_c">C. Classified Markers</option>
+                  </select>
+                </div>
+                <div class="mono" style="font-size:12px; color:var(--color-text-faint);">Drag handle to compare alignment</div>
+                <div class="swipe-select-group">
+                  <span>Right Layer:</span>
+                  <select class="select-input" id="swipe-right-select">
+                    <option value="panel_b" selected>B. Boundary Overlay</option>
+                    <option value="panel_c">C. Classified Markers</option>
+                    <option value="panel_a">A. Satellite Overview</option>
+                  </select>
+                </div>
+              </div>
+              <div class="swipe-stage" id="swipe-stage">
+                <div class="swipe-layer">
+                  <img id="swipe-img-right" alt="Right comparison layer" />
+                </div>
+                <div class="swipe-layer swipe-layer--top" id="swipe-top-layer">
+                  <img id="swipe-img-left" alt="Left comparison layer" />
+                </div>
+                <span class="swipe-badge swipe-badge--left" id="swipe-lbl-left">A. Overview</span>
+                <span class="swipe-badge swipe-badge--right" id="swipe-lbl-right">B. Boundaries</span>
+                <div class="swipe-divider" id="swipe-divider">
+                  <div class="swipe-handle" aria-hidden="true">↔</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- View 3: Interactive Satellite GIS Map -->
+            <div id="view-map" style="margin-top:18px;">
+              <div class="map-shell">
+                <div id="leaflet-map"></div>
+                <div class="map-notice" id="map-notice" style="display:none;">
+                  <span id="map-notice-text"></span>
+                  <button class="btn btn--secondary btn--sm" id="btn-map-to-swipe" type="button">Swipe Compare</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GIS Export Footer Bar -->
+          <div class="export-bar">
+            <div class="mono" style="font-size:12px; color:var(--color-text-faint);" id="export-status-text">
+              GIS &amp; tabular exports generated from active run
+            </div>
+            <div class="export-bar__actions">
+              <button class="btn btn--secondary btn--sm" id="exp-shp" type="button">Shapefile (.zip)</button>
+              <button class="btn btn--secondary btn--sm" id="exp-geojson" type="button">GeoJSON (.geojson)</button>
+              <button class="btn btn--secondary btn--sm" id="exp-csv" type="button">Inventory (.csv)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Temporal Analytics & Screening Priority Queue -->
+    <section id="analytics" class="section-block">
+      <div class="studio-header">
+        <div>
+          <span class="overline">Quantitative Telemetry</span>
+          <h2 class="section-heading">Temporal Dynamics &amp; Screening Priorities</h2>
+        </div>
+        <span class="mono" style="font-size:12px; color:var(--color-text-faint);" id="analytics-region-tag">—</span>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <h3 class="chart-card__title">Classification Breakdown</h3>
+            <span class="chart-card__sub" id="donut-total-sub">0 features</span>
+          </div>
+          <div class="donut-wrap" id="donut-chart-container"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <h3 class="chart-card__title">Lake Surface Area Distribution</h3>
+            <span class="chart-card__sub" id="hist-summary-sub">km² bins</span>
+          </div>
+          <div class="hist-wrap" id="hist-chart-container"></div>
+        </div>
+      </div>
+
+      <div class="table-section">
+        <div class="table-toolbar">
+          <div>
+            <h3 class="chart-card__title" style="margin-bottom:4px;">Glacial Lake Inventory &amp; Screening Queue</h3>
+            <div class="mono" style="font-size:12px; color:var(--color-text-faint);" id="table-count-label">Showing 0 lakes</div>
+          </div>
+
+          <div class="table-filters">
+            <button class="filter-pill is-active" type="button" data-status-filter="ALL">All</button>
+            <button class="filter-pill" type="button" data-status-filter="Newly Formed">Newly Formed</button>
+            <button class="filter-pill" type="button" data-status-filter="Survived">Survived</button>
+            <button class="filter-pill" type="button" data-status-filter="Drained">Drained</button>
+            <select class="select-input" id="priority-filter" aria-label="Filter by screening priority">
+              <option value="ALL">All Priorities</option>
+              <option value="High">High Priority</option>
+              <option value="Watch">Watch</option>
+              <option value="Routine">Routine</option>
+            </select>
+            <input class="input-text table-search" id="table-search" type="search" placeholder="Filter Lake ID..." />
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-sort="lake_id">Lake ID</th>
+                <th data-sort="status">Status</th>
+                <th data-sort="area_t1_sqkm">Area T1 (km²)</th>
+                <th data-sort="area_t2_sqkm">Area T2 (km²)</th>
+                <th data-sort="area_change_sqkm">Net Δ (km²)</th>
+                <th data-sort="area_change_pct">Change (%)</th>
+                <th data-sort="screening_score">Triage Score</th>
+                <th data-sort="screening_priority">Priority</th>
+                <th>Recommended Action</th>
+                <th>Coordinates</th>
+              </tr>
+            </thead>
+            <tbody id="lake-table-body">
+              <tr><td colspan="10" style="text-align:center; padding:28px; color:var(--color-text-faint);">Loading lake telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-disclaimer">
+          Note: Screening priority scores are transparent triage indicators computed from surface area, relative expansion, and new emergence—not deterministic GLOF hazard forecasts.
+        </div>
+      </div>
+    </section>
+
+    <!-- System Architecture & Engineering Modules -->
+    <section id="architecture" class="section-block">
+      <div class="section-pad" style="padding-bottom:32px;">
+        <span class="overline">Production Pipeline</span>
+        <h2 class="section-heading">Built for High-Altitude Geospatial Reliability</h2>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <h3 class="arch-card__title">7-Channel Multispectral Stack</h3>
+          <p class="arch-card__desc">Fuses Sentinel-2 (B02, B03, B04, B08, B11), McFeeters NDWI water contrast, and normalized DEM topography.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <h3 class="arch-card__title">Gaussian Tiled Inference</h3>
+          <p class="arch-card__desc">256×256 sliding windows with 192px overlap and Gaussian edge weighting eliminate tile seam artifacts across large scenes.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3 class="arch-card__title">RGB Fallback U-Net</h3>
+          <p class="arch-card__desc">Automatically routes standard JPG/PNG satellite imagery through a 3-channel U-Net trained with BCE + Dice optimization.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          </div>
+          <h3 class="arch-card__title">Cloud Screening &amp; Morph Cleanup</h3>
+          <p class="arch-card__desc">Blue/SWIR cloud gating, morphological opening/closing, and connected-component noise removal before polygonization.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 19h20L12 2z"/></svg>
+          </div>
+          <h3 class="arch-card__title">Raster-to-Vector Geometry</h3>
+          <p class="arch-card__desc">Rasterio polygon extraction with EPSG:6933 equal-area km² measurement and Douglas-Peucker contour simplification.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </div>
+          <h3 class="arch-card__title">Multi-Epoch Polygon Matching</h3>
+          <p class="arch-card__desc">IoU overlap matching paired with centroid proximity fallback classifies Survived, Newly Formed, and Drained lakes.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3 class="arch-card__title">Standards-Compliant GIS Export</h3>
+          <p class="arch-card__desc">One-click downloads for WGS84 GeoJSON, attribute-aliased ESRI Shapefile ZIP archives, and structured CSV inventories.</p>
+        </div>
+
+        <div class="arch-card">
+          <div class="arch-card__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="arch-card__title">Verified Test Coverage</h3>
+          <p class="arch-card__desc">Validated across unit tests covering NDWI/Lee filtering, U-Net forward shapes, IoU matching, and vectorization.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-lockup" style="margin-bottom:10px;">
+            <img class="brand-icon" src="/static/assets/kyth-icon.png" alt="kyth icon" width="28" height="28" />
+            <span class="brand-name">kyth</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--color-text-faint); max-width:300px;">
+            Automated deep learning and geospatial intelligence framework for multi-temporal glacial lake monitoring and GLOF screening.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-title">Workspace</div>
+          <ul class="footer-links">
+            <li><a href="#overview">Pipeline Topology</a></li>
+            <li><a href="#studio">Analysis Studio</a></li>
+            <li><a href="#analytics">Temporal Analytics</a></li>
+            <li><a href="#architecture">System Architecture</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-title">Sample Datasets</div>
+          <ul class="footer-links">
+            <li><a href="/api/samples/king_salmon_comparison.jpg" download>King Salmon Comparison (JPG)</a></li>
+            <li><a href="/api/samples/sentinel2_2016.tif" download>Karakoram 2016 (GeoTIFF)</a></li>
+            <li><a href="/api/samples/sentinel2_2022.tif" download>Karakoram 2022 (GeoTIFF)</a></li>
+            <li><a href="/api/samples/sample_satellite_rgb.jpg" download>Sample Satellite RGB</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-title">API &amp; Endpoints</div>
+          <ul class="footer-links">
+            <li><a href="/docs" target="_blank" rel="noopener">OpenAPI / Swagger Docs</a></li>
+            <li><a href="/api/health" target="_blank" rel="noopener">Engine Health JSON</a></li>
+            <li><a href="/api/benchmark" target="_blank" rel="noopener">Benchmark Telemetry JSON</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="promo-bar__dot" aria-hidden="true"></span>
+          <span id="footer-health-status">All Inference Engines Operational</span>
+        </div>
+        <div>kyth • PyTorch + Rasterio + GeoPandas + FastAPI</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- High-Resolution Panel Inspection Lightbox -->
+  <div class="modal-backdrop" id="image-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-size:14px;">Panel Inspection</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <a class="btn btn--secondary btn--sm" id="modal-download-btn" href="#" download>Download Image</a>
+          <button class="btn btn--primary btn--sm" id="modal-close-btn" type="button"><span>Close</span></button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <img id="modal-img" alt="Zoomed panel inspection" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

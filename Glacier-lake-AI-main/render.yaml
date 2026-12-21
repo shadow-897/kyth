@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: kyth
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: KYTH_LOW_MEMORY
+        value: "1"
+      - key: KYTH_TILE_BATCH_SIZE
+        value: "2"
+      - key: TORCH_NUM_THREADS
+        value: "2"
