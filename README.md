@@ -176,15 +176,3 @@ Open **`http://localhost:8000`** (or **`http://127.0.0.1:8000`**). Interactive A
 
 ---
 
-## ☁️ Deploying Live on Render
-
-1. Push the project folder to GitHub.
-2. In the [Render Dashboard](https://dashboard.render.com), choose **New + → Blueprint** (or **New + → Web Service → Docker**) and connect your repository.
-3. If your repository wraps the app inside a subfolder (`Glacier-lake-AI-main/`), set **Root Directory** to `Glacier-lake-AI-main` under **Settings → Build & Deploy**.
-4. Confirm **Health Check Path** is `/api/health` and environment variables include `KYTH_LOW_MEMORY=1`, `KYTH_TILE_BATCH_SIZE=2`, and `TORCH_NUM_THREADS=2`.
-   - *Memory sizing*: The Benchmark UI uses ~378 MB RAM, while live PyTorch U-Net GeoTIFF + RGB inference peaks around ~610 MB RAM under `KYTH_LOW_MEMORY=1`, so Render's **Standard (2 GB RAM)** plan is recommended for running live uploads reliably.
-
----
-
-## 📜 License
-This project is licensed under the MIT License.
